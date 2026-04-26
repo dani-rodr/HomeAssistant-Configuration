@@ -49,8 +49,8 @@ esp32_ble_tracker:
               id(mi_scale_occupancy).publish_state(false);
             }
 
-bluetooth_proxy:
-  active: true
+# bluetooth_proxy:
+#   active: true
 
 sensor:
   - platform: template

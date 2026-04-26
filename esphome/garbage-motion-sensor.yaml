@@ -30,6 +30,10 @@ esp32_ble_tracker:
     interval: 211ms
     window: 120ms
     active: True
+    # interval: 1250ms
+    # window: 625ms
+    # active: true
+    # continuous: true
 
 bluetooth_proxy:
   active: true
