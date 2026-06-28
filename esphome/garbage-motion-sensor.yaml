@@ -1,9 +1,8 @@
 esphome:
   name: kitchen-motion-sensor-2
-  friendly_name: Kitchen Motion Sensor 2
+  friendly_name: Kitchen Motion Sensor
   platformio_options:
     board_build.flash_mode: dio
-
 esp32:
   board: "esp32-c3-devkitm-1"
   variant: "ESP32C3"

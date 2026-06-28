@@ -57,23 +57,23 @@ switch:
       target:
         entity_id: button.daniel_pc_power
 
-  - platform: cozylife
-    switches:
-      - ip: 192.168.0.140
-        did: 720178260050c2b42ac9
-        pid: LIsLhW
-        dmn: Smart Switch
-        dpid: [1, 2, 3, 31]
-      - ip: 192.168.0.76
-        did: 713175800050c279b38e
-        pid: LIsLhW7
-        dmn: Smart Switch
-        dpid: [1, 2, 3, 31]
-      - ip: 192.168.0.103
-        did: 713175650050c2ad955f
-        pid: LIsLhW
-        dmn: Smart Switch
-        dpid: [1, 2, 3, 31]
+  # - platform: cozylife
+  #   switches:
+  #     - ip: 192.168.0.140
+  #       did: 720178260050c2b42ac9
+  #       pid: LIsLhW
+  #       dmn: Smart Switch
+  #       dpid: [1, 2, 3, 31]
+  #     - ip: 192.168.0.76
+  #       did: 713175800050c279b38e
+  #       pid: LIsLhW7
+  #       dmn: Smart Switch
+  #       dpid: [1, 2, 3, 31]
+  #     - ip: 192.168.0.103
+  #       did: 713175650050c2ad955f
+  #       pid: LIsLhW
+  #       dmn: Smart Switch
+  #       dpid: [1, 2, 3, 31]
 template:
   - light:
       - name: "LG Display"
