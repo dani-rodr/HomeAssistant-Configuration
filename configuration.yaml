@@ -11,11 +11,11 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
-http:
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 127.0.0.1
-    - 172.30.33.0/24
+# http:
+#   use_x_forwarded_for: true
+#   trusted_proxies:
+#     - 127.0.0.1
+#     - 172.30.33.0/24
 mobile_app:
 
 # Example configuration.yaml entry with include and exclude
@@ -95,191 +95,11 @@ template:
           data:
             value: "{{ (brightness / 255 * 100) | round(0) }}"
 # Example configuration.yaml entry
-google_assistant:
-  project_id: home-assistant-integrati-88759
-  service_account: !include SERVICE_ACCOUNT.JSON
-  report_state: true
-  expose_by_default: false
-  secure_devices_pin: "0000"
-  exposed_domains:
-    - switch
-    - light
-    - climate
-    - fan
-    - group
-  entity_config:
-    switch.play_music:
-      name: "Baby Music"
-      room: "Living Room"
-      aliases:
-        - "Lullaby"
-        - "Crib"
-        - "Crib Song"
-        - "Baby Song"
-    switch.lock_2:
-      name: "Lock"
-      room: "Living Room"
-      aliases:
-        - "Door"
-        - "Front Door"
-    light.sala_lights_group:
-      name: "Sala Lights"
-      room: "Living Room"
-      aliases:
-        - "Main Lights"
-        - "Living Room Lights"
-        - "Sala"
-        - "Living Room"
-    light.pantry_lights:
-      name: "Pantry Lights"
-      room: "Pantry"
-      aliases:
-        - "Pantry Lights"
-        - "Pantry"
-    light.rgb_light_strip:
-      name: "Kitchen Lights"
-      room: "Kitchen"
-      aliases:
-        - "Kitchen Lights"
-        - "Kitchen"
-    light.bathroom_lights_2:
-      name: "Bathroom Lights"
-      room: "Bathroom"
-      aliases:
-        - "Bath Lights"
-        - "CR"
-        - "Bathroom"
-    light.bed_lights:
-      name: "Bed Lights"
-      room: "Bedroom"
-      aliases:
-        - "Room Lights"
-        - "Bedroom"
-        - "Bed"
-    light.controller_rgb_df1c0d:
-      name: "Mirror Lights"
-      room: "Pantry"
-      aliases:
-        - "Mirror"
-    light.tv_backlight_3_lite:
-      name: "Back Lights"
-      room: "Living Room"
-      aliases:
-        - "BackLights"
-    switch.ceiling_fan:
-      name: "Ceiling Fan"
-      room: "Living Room"
-      aliases:
-        - "fans"
-        - "sala fans"
-    switch.sonoff_1002381023_1:
-      name: "Stand Fan"
-      room: "Living Room"
-      aliases:
-        - "Sala Stand Fan"
-        - "Sala Fan"
-    switch.sonoff_100238104e_1:
-      name: "Stand Fan"
-      room: "Bedroom"
-      aliases:
-        - "Bed Fan"
-        - "Room Fan"
-    climate.ac:
-      name: "AC"
-      room: "Bedroom"
-      aliases:
-        - "Air Con"
-        - "Air Conditioner"
-    switch.wake_on_lan:
-      name: "PC"
-      room: "Living Room"
-      aliases:
-        - "Computer"
 media_player:
   - platform: webrtc
     name: Tapo Camera
     stream: tapo_hd
     audio: pcma
-  - platform: universal
-    name: LG TV
-    unique_id: lg_tv
-    device_class: tv
-    children:
-      - media_player.lg_webos_smart_tv
-    browse_media_entity: media_player.lg_webos_smart_tv
-    attributes:
-      source: media_player.lg_webos_smart_tv|source
-      source_list: media_player.lg_webos_smart_tv|source_list
-    commands:
-      turn_on:
-        service: wake_on_lan.send_magic_packet
-        data:
-          mac: D4:8D:26:B8:C4:AA
-          broadcast_port: 9
-      turn_off:
-        service: media_player.turn_off
-        data:
-          entity_id: media_player.lg_webos_smart_tv
-      volume_up:
-        service: media_player.volume_up
-        data:
-          entity_id: media_player.lg_webos_smart_tv
-      volume_down:
-        service: media_player.volume_down
-        data:
-          entity_id: media_player.lg_webos_smart_tv
-      select_source:
-        action: media_player.select_source
-        data:
-          source: "{{ source }}"
-        target:
-          entity_id: media_player.lg_webos_smart_tv
-  - platform: universal
-    name: tcl65c755
-    unique_id: tcl65c755
-    device_class: tv
-    children:
-      - media_player.living_room_tv_2
-      - media_player.living_room_tv
-      - media_player.65c755_television
-    browse_media_entity: media_player.living_room_tv
-    state_template: >
-      {% set tv2 = states('media_player.living_room_tv_2') %}
-      {% set tv = states('media_player.living_room_tv') %}
-
-      {% if tv2 == 'off' %}
-        off
-      {% elif tv2 == 'on' and tv == 'off' %}
-        on
-      {% else %}
-        {{ tv }}
-      {% endif %}
-    attributes:
-      source: media_player.65c755_television|source
-      source_list: media_player.65c755_television|source_list
-    commands:
-      turn_off:
-        service: media_player.turn_off
-        data:
-          entity_id: media_player.living_room_tv_2
-      turn_on:
-        service: media_player.turn_on
-        data:
-          entity_id: media_player.living_room_tv_2
-      volume_up:
-        service: media_player.volume_up
-        data:
-          entity_id: media_player.living_room_tv_2
-      volume_down:
-        service: media_player.volume_down
-        data:
-          entity_id: media_player.living_room_tv_2
-      select_source:
-        action: media_player.select_source
-        data:
-          source: "{{ source }}"
-        target:
-          entity_id: media_player.65c755_television
 
 bluetooth:
 # Example configuration.yaml entry
