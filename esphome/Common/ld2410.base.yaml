@@ -54,6 +54,14 @@ button:
     name: "Restart ESP32"
     id: restart_esp32
 
+  # Clears presence now, even while a still target is seen. Movement starts it again.
+  - platform: template
+    name: "Manual Clear"
+    on_press:
+      - lambda: |-
+          id(smart_presence).invalidate_state();  // also drops a pending delayed_off
+          id(smart_presence).send_state_internal(false);
+
 number:
   - platform: ld2410
     timeout:
@@ -143,15 +151,19 @@ binary_sensor:
       internal: true
 
   # Only movement starts presence. After that, any target keeps it on, moving or still.
-  # When the target is gone, it clears after "Still Target Delay" seconds. The first state after
-  # a restart is published at once, so Home Assistant does not show "unknown" until the delay ends.
+  # When the target is gone, it clears after "Still Target Delay" seconds.
   - platform: template
     name: Smart Presence
     id: smart_presence
     device_class: motion
     lambda: |-
+      // The radar has not reported yet.
+      if (!id(has_target).has_state()) return {};
+      // First state after a restart: someone may be sitting still, so any target counts.
+      if (!id(smart_presence).has_state()) return id(has_target).state;
       return id(has_moving_target).state ||
              (id(smart_presence).state && id(has_target).state);
     filters:
+      # No delay for the first state, so a restart in an empty room clears at once.
       - delayed_off: !lambda |-
           return id(smart_presence).has_state() ? id(still_target_delay).state * 1000 : 0;
