@@ -23,12 +23,8 @@ substitutions:
   static_ip: 192.168.0.231
   reboot_timeout: 1min
 
+# The default scan settings listen all the time and share the radio with Wi-Fi
 esp32_ble_tracker:
-  scan_parameters:
-    continuous: true
-    interval: 211ms
-    window: 190ms
-    active: True
 
 bluetooth_proxy:
   active: true
