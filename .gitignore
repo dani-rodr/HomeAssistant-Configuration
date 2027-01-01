@@ -1,9 +1,10 @@
 *
-**
 !configuration.yaml
-!.storage/lovelace
+!esphome/
 !esphome/*.yaml
 !esphome/update.ps1
+!esphome/Common/
+!esphome/Common/*.yaml
 
 esphome/secrets.yaml
 

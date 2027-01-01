@@ -1,0 +1,23 @@
+# One LD2410 distance gate (0.75 m). ld2410.base.yaml includes this once per gate.
+number:
+  - platform: ld2410
+    g${gate}:
+      move_threshold:
+        name: g${gate} move threshold
+        mode: box
+      still_threshold:
+        name: g${gate} still threshold
+        mode: box
+
+sensor:
+  - platform: ld2410
+    g${gate}:
+      # Energies only arrive while engineering mode is on.
+      move_energy:
+        name: g${gate} move energy
+        filters:
+          - filter_out: nan
+      still_energy:
+        name: g${gate} still energy
+        filters:
+          - filter_out: nan

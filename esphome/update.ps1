@@ -5,13 +5,9 @@
 #     .\update.ps1 -File "smart-plug-2"
 #     Compiles only the "smart-plug-2.yaml" file.
 
-#     .\update.ps1 -Generate
-#     This will render jinja files to yaml files
-
 param(
     [string]$StartFrom = "",
     [string]$File = "",
-    [switch]$Generate,
     [string[]]$Includes = @(),
     [string[]]$Excludes = @()
 )
@@ -19,30 +15,6 @@ param(
 $defaultExcludes = @('secrets.yaml', '*.base.yaml', 'CMakeConfigureLog.yaml', ".cz.yaml")
 $Excludes += $defaultExcludes
 
-function Render-JinjaTemplates {
-    param(
-        [string]$Path
-    )
-
-    Get-ChildItem $Path -Recurse -Filter "*.jinja" | ForEach-Object {
-        $jinjaFile = $_.FullName
-        $yamlPath = Join-Path $_.DirectoryName ($_.BaseName + ".yaml")
-        Write-Host "Rendering $jinjaFile -> $yamlPath"
-
-        $stream = [System.IO.StreamWriter]::new($yamlPath, $false, [System.Text.Encoding]::UTF8)
-
-        # Use Python to render Jinja templates
-        $cmd = @(
-            $python,
-            "-c",
-            "import jinja2; t=jinja2.Template(open(r'$jinjaFile').read()); print(t.render())"
-        )
-
-        & $cmd[0] $cmd[1..($cmd.Count - 1)] | ForEach-Object { $stream.WriteLine($_) }
-        $stream.Close()
-    }
-    Write-Host "All .jinja files rendered to .yaml."
-}
 function Get-FilteredYamlFiles {
     param(
         [string]$Path,
@@ -72,11 +44,6 @@ function Get-FilteredYamlFiles {
 
     return $filteredFiles
 }
-# Example usage:
-if ($Generate) {
-    Render-JinjaTemplates
-    exit 0
-}
 
 # --- Resolve Python path explicitly ---
 $python = (Get-Command python).Source
@@ -99,7 +66,6 @@ else {
 # --- Compile YAML files ---
 # Use the esphome folder if your YAMLs are inside it
 $yamlDir = "$PSScriptRoot"
-Render-JinjaTemplates $yamlDir
 Set-Location $yamlDir
 
 $yamlFiles = Get-FilteredYamlFiles -Path $yamlDir -Includes $Includes -Excludes $Excludes
