@@ -1,0 +1,77 @@
+# Mi Body Composition Scale 2, read straight from its Bluetooth broadcasts.
+# Needs esp32_ble_tracker in the device's own file.
+substitutions:
+  scale_mac: 88:22:B2:F2:B3:E1
+  scale_min_weight: "10.0"
+  scale_timeout: 5s
+
+globals:
+  - id: scale_last_data
+    type: std::vector<uint8_t>
+    restore_value: no
+
+esp32_ble_tracker:
+  on_ble_advertise:
+    - mac_address: ${scale_mac}
+      then:
+        - lambda: |-
+            // 0 unit, 1 flags, 2-8 time, 9-10 impedance, 11-12 weight
+            for (const auto &service : x.get_service_datas()) {
+              const auto &data = service.data;
+              if (data.size() != 13) continue;
+
+              id(scale_signal).publish_state(x.get_rssi());
+
+              const bool removed = data[1] & 0x80;
+              const float raw = data[11] | (data[12] << 8);
+              const float weight = data[0] == 0x03 ? raw * 0.00453592f : raw / 200.0f;
+              const bool changed =
+                  !std::equal(data.begin(), data.end(), id(scale_last_data).begin(), id(scale_last_data).end());
+              id(scale_last_data).assign(data.begin(), data.end());
+
+              if (removed || weight < ${scale_min_weight}) {
+                id(scale_silence).stop();
+                id(on_scale).publish_state(false);
+                continue;
+              }
+
+              // The scale can repeat an old reading, so only a new one may start it
+              if (!changed && !id(on_scale).state) continue;
+
+              id(scale_weight).publish_state(weight);
+              id(on_scale).publish_state(true);
+              id(scale_silence).execute();
+            }
+
+script:
+  - id: scale_silence
+    mode: restart
+    then:
+      - delay: ${scale_timeout}
+      - binary_sensor.template.publish:
+          id: on_scale
+          state: false
+
+binary_sensor:
+  - platform: template
+    name: "On Scale"
+    id: on_scale
+    icon: mdi:scale-bathroom
+    device_class: occupancy
+
+sensor:
+  - platform: template
+    name: "Scale Weight"
+    id: scale_weight
+    device_class: weight
+    state_class: measurement
+    unit_of_measurement: kg
+    accuracy_decimals: 2
+
+  - platform: template
+    name: "Scale Signal"
+    id: scale_signal
+    device_class: signal_strength
+    unit_of_measurement: dBm
+    accuracy_decimals: 0
+    entity_category: diagnostic

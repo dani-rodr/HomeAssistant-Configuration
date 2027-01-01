@@ -16,6 +16,7 @@ logger:
 packages:
   presence: !include Common/ld2410.base.yaml
   connection: !include Common/connection.base.yaml
+  scale: !include Common/miscale.base.yaml
 
 substitutions:
   tx_pin: GPIO21
