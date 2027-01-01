@@ -1,0 +1,11 @@
+# Relays Bluetooth broadcasts to Home Assistant, for room tracking with Bermuda.
+#
+# Listen only: it never connects to a device. The front door lock needs a connection, and the
+# living room sensor provides it.
+#
+# The scan window is left at the ESPHome default, which listens all the time and shares the radio
+# with Wi-Fi.
+esp32_ble_tracker:
+
+bluetooth_proxy:
+  active: false
