@@ -1,4 +1,23 @@
-﻿uart:
+# LD2410 presence sensor, shared by every room.
+#
+# NetDaemon (dani-rodr/HomeAutomation, MotionSensorBase.cs) uses these entities. Renaming or
+# removing one breaks it, so change both repos together:
+#   binary_sensor: Smart Presence
+#   switch:        engineering mode
+#   number:        Clear Delay, g0-g8 move/still threshold
+#   sensor:        g0-g8 move/still energy
+packages:
+  gate0: !include {file: ld2410.gate.yaml, vars: {gate: 0}}
+  gate1: !include {file: ld2410.gate.yaml, vars: {gate: 1}}
+  gate2: !include {file: ld2410.gate.yaml, vars: {gate: 2}}
+  gate3: !include {file: ld2410.gate.yaml, vars: {gate: 3}}
+  gate4: !include {file: ld2410.gate.yaml, vars: {gate: 4}}
+  gate5: !include {file: ld2410.gate.yaml, vars: {gate: 5}}
+  gate6: !include {file: ld2410.gate.yaml, vars: {gate: 6}}
+  gate7: !include {file: ld2410.gate.yaml, vars: {gate: 7}}
+  gate8: !include {file: ld2410.gate.yaml, vars: {gate: 8}}
+
+uart:
   id: ld2410_uart
   tx_pin: ${tx_pin}
   rx_pin: ${rx_pin}
@@ -10,11 +29,6 @@ ld2410:
   uart_id: ld2410_uart
   id: ld2410_comp
 
-globals:
-  - id: occupancy_timeout_value
-    type: int
-    restore_value: True
-    initial_value: "0"
 select:
   - platform: ld2410
     distance_resolution:
@@ -32,23 +46,27 @@ button:
       name: "factory reset"
       disabled_by_default: True
     restart:
-      name: "restart"
+      name: "Restart Radar"
     query_params:
       name: query params
 
   - platform: restart
     name: "Restart ESP32"
+    id: restart_esp32
 
+  # Clears presence now, even while a still target is seen. Movement starts it again.
   - platform: template
     name: "Manual Clear"
     on_press:
-      then:
-        script.execute: "manual_clear"
+      - lambda: |-
+          id(smart_presence).invalidate_state();  // also drops a pending delayed_off
+          id(smart_presence).send_state_internal(false);
 
 number:
   - platform: ld2410
+    # How long the radar itself holds a target, before Clear Delay starts.
     timeout:
-      name: timeout
+      name: "Radar Timeout"
       mode: box
     max_move_distance_gate:
       name: max move distance gate
@@ -60,113 +78,16 @@ number:
       name: light threshold
       mode: box
 
-    g0:
-      move_threshold:
-        name: g0 move threshold
-        id: ld2410_g0_move_threshold
-        mode: box
-      still_threshold:
-        name: g0 still threshold
-        id: ld2410_g0_still_threshold
-        mode: box
-
-    g1:
-      move_threshold:
-        name: g1 move threshold
-        id: ld2410_g1_move_threshold
-        mode: box
-      still_threshold:
-        name: g1 still threshold
-        id: ld2410_g1_still_threshold
-        mode: box
-
-    g2:
-      move_threshold:
-        name: g2 move threshold
-        id: ld2410_g2_move_threshold
-        mode: box
-      still_threshold:
-        name: g2 still threshold
-        id: ld2410_g2_still_threshold
-        mode: box
-
-    g3:
-      move_threshold:
-        name: g3 move threshold
-        id: ld2410_g3_move_threshold
-        mode: box
-      still_threshold:
-        name: g3 still threshold
-        id: ld2410_g3_still_threshold
-        mode: box
-
-    g4:
-      move_threshold:
-        name: g4 move threshold
-        id: ld2410_g4_move_threshold
-        mode: box
-      still_threshold:
-        name: g4 still threshold
-        id: ld2410_g4_still_threshold
-        mode: box
-
-    g5:
-      move_threshold:
-        name: g5 move threshold
-        id: ld2410_g5_move_threshold
-        mode: box
-      still_threshold:
-        name: g5 still threshold
-        id: ld2410_g5_still_threshold
-        mode: box
-
-    g6:
-      move_threshold:
-        name: g6 move threshold
-        id: ld2410_g6_move_threshold
-        mode: box
-      still_threshold:
-        name: g6 still threshold
-        id: ld2410_g6_still_threshold
-        mode: box
-
-    g7:
-      move_threshold:
-        name: g7 move threshold
-        id: ld2410_g7_move_threshold
-        mode: box
-      still_threshold:
-        name: g7 still threshold
-        id: ld2410_g7_still_threshold
-        mode: box
-
-    g8:
-      move_threshold:
-        name: g8 move threshold
-        id: ld2410_g8_move_threshold
-        mode: box
-      still_threshold:
-        name: g8 still threshold
-        id: ld2410_g8_still_threshold
-        mode: box
-
   - platform: template
-    name: "Still Target Delay"
-    id: still_target_delay
+    name: "Clear Delay"
+    id: clear_delay
     min_value: 0
     max_value: 150
     step: 1
-    initial_value: 0
+    initial_value: 15
     mode: box
     optimistic: True
     restore_value: True
-    on_value:
-      then:
-        - if:
-            condition:
-              script.is_running: countdown_start
-            then:
-              - script.execute: countdown_start
 
 text_sensor:
   - platform: ld2410
@@ -176,10 +97,6 @@ text_sensor:
       name: "Presence sensor mac address"
 
 switch:
-  - platform: template
-    name: "Auto Calibrate"
-    optimistic: True
-    restore_mode: RESTORE_DEFAULT_OFF
   - platform: ld2410
     bluetooth:
       name: "control Bluetooth"
@@ -209,209 +126,45 @@ sensor:
     light:
       name: light
 
-    g0:
-      move_energy:
-        name: g0 move energy
-        id: ld2410_g0_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g0 still energy
-        id: ld2410_g0_still_energy
-        filters:
-          - filter_out: nan
-
-    g1:
-      move_energy:
-        name: g1 move energy
-        id: ld2410_g1_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g1 still energy
-        id: ld2410_g1_still_energy
-        filters:
-          - filter_out: nan
-
-    g2:
-      move_energy:
-        name: g2 move energy
-        id: ld2410_g2_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g2 still energy
-        id: ld2410_g2_still_energy
-        filters:
-          - filter_out: nan
-
-    g3:
-      move_energy:
-        name: g3 move energy
-        id: ld2410_g3_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g3 still energy
-        id: ld2410_g3_still_energy
-        filters:
-          - filter_out: nan
-
-    g4:
-      move_energy:
-        name: g4 move energy
-        id: ld2410_g4_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g4 still energy
-        id: ld2410_g4_still_energy
-        filters:
-          - filter_out: nan
-
-    g5:
-      move_energy:
-        name: g5 move energy
-        id: ld2410_g5_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g5 still energy
-        id: ld2410_g5_still_energy
-        filters:
-          - filter_out: nan
-
-    g6:
-      move_energy:
-        name: g6 move energy
-        id: ld2410_g6_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g6 still energy
-        id: ld2410_g6_still_energy
-        filters:
-          - filter_out: nan
-
-    g7:
-      move_energy:
-        name: g7 move energy
-        id: ld2410_g7_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g7 still energy
-        id: ld2410_g7_still_energy
-        filters:
-          - filter_out: nan
-
-    g8:
-      move_energy:
-        name: g8 move energy
-        id: ld2410_g8_move_energy
-        filters:
-          - filter_out: nan
-      still_energy:
-        name: g8 still energy
-        id: ld2410_g8_still_energy
-        filters:
-          - filter_out: nan
-
   - platform: uptime
     name: "Uptime Sensor"
     update_interval: 300s
 
-  - platform: template
-    name: "Occupancy Timeout"
-    id: occupancy_timeout
-    unit_of_measurement: "s"
-    accuracy_decimals: 0
-    lambda: return id(occupancy_timeout_value);
-    update_interval: 1s
+time:
+  - platform: homeassistant
+    on_time:
+      # Restart every night, but never while someone is in the room.
+      - seconds: 0
+        minutes: 0
+        hours: 1
+        then:
+          - wait_until:
+              binary_sensor.is_off: smart_presence
+          - button.press: restart_esp32
 
 binary_sensor:
   - platform: ld2410
     has_target:
-      name: Presence
       id: has_target
       internal: true
-      on_state:
-        then:
-          if:
-            condition:
-              and:
-                - binary_sensor.is_off: has_target
-                - binary_sensor.is_on: smart_presence
-            then:
-              - lambda: id(smart_presence_unfiltered).publish_state(false);
-              - script.execute: countdown_start
-
     has_moving_target:
-      name: Moving Target
       id: has_moving_target
       internal: true
-      on_press:
-        then:
-          if:
-            condition:
-              binary_sensor.is_on: has_moving_target
-            then:
-              - lambda: |-
-                  id(smart_presence_unfiltered).publish_state(true);
-                  id(smart_presence).publish_state(true);
-                  id(countdown_stop).execute();
 
-    has_still_target:
-      name: Still Target
-      id: has_still_target
-      internal: true
-      on_state:
-        then:
-           - if:
-              condition:
-                and:
-                  - binary_sensor.is_on: smart_presence
-                  - binary_sensor.is_on: has_still_target
-              then:
-                - script.execute: countdown_stop
-
+  # Only movement starts presence. After that, any target keeps it on, moving or still.
+  # When the target is gone, it clears after "Clear Delay" seconds.
   - platform: template
     name: Smart Presence
     id: smart_presence
     device_class: motion
-    trigger_on_initial_state: True
-    lambda: return ((int)(id(occupancy_timeout_value)) > 0);
-
-  - platform: template
-    name: Smart Presence Unfiltered
-    id: smart_presence_unfiltered
-    device_class: motion
-    trigger_on_initial_state: True
-
-script:
-  - id: "manual_clear"
-    mode: restart
-    then:
-      - lambda: |-
-          id(smart_presence_unfiltered).publish_state(false);
-          id(smart_presence).publish_state(false);
-          id(occupancy_timeout_value) = 0;
-      - script.stop: countdown_start
-
-  - id: "countdown_stop"
-    then:
-        - lambda: |-
-            int delay = int(id(still_target_delay).state);
-            id(occupancy_timeout_value) = delay;
-        - script.stop: countdown_start
-
-  - id: "countdown_start"
-    mode: restart
-    then:
-      - lambda: id(occupancy_timeout_value) = int(id(still_target_delay).state);
-      - repeat:
-          count: !lambda "return id(still_target_delay).state;"
-          then:
-            - delay: 1s
-            - lambda: id(occupancy_timeout_value)--;
-      - script.execute: manual_clear
+    lambda: |-
+      // The radar has not reported yet.
+      if (!id(has_target).has_state()) return {};
+      // First state after a restart: someone may be sitting still, so any target counts.
+      if (!id(smart_presence).has_state()) return id(has_target).state;
+      return id(has_moving_target).state ||
+             (id(smart_presence).state && id(has_target).state);
+    filters:
+      # No delay for the first state, so a restart in an empty room clears at once.
+      - delayed_off: !lambda |-
+          return id(smart_presence).has_state() ? id(clear_delay).state * 1000 : 0;

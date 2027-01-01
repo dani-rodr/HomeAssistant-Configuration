@@ -1,5 +1,5 @@
 esphome:
-  name: kitchen-motion-sensor-2
+  name: kitchen-motion-sensor
   friendly_name: Kitchen Motion Sensor
   platformio_options:
     board_build.flash_mode: dio
