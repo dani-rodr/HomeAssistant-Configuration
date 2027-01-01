@@ -1,5 +1,5 @@
 esphome:
-  name: smart-plug-4
+  name: bedroom-smart-plug
   friendly_name: AC Plug
 
 packages:

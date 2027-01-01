@@ -1,5 +1,5 @@
 esphome:
-  name: smart-plug-1
+  name: desk-smart-plug
   friendly_name: PC Plug
 
 packages:

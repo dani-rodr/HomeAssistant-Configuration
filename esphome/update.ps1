@@ -2,8 +2,8 @@
 #     .\update.ps1 -StartFrom "kitchen-motion-sensor.yaml"
 #     Compiles from "kitchen-motion-sensor.yaml" onward.
 
-#     .\update.ps1 -File "smart-plug-2"
-#     Compiles only the "smart-plug-2.yaml" file.
+#     .\update.ps1 -File "pantry-smart-plug"
+#     Compiles only the "pantry-smart-plug.yaml" file.
 
 param(
     [string]$StartFrom = "",

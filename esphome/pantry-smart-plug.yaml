@@ -1,5 +1,5 @@
 esphome:
-  name: smart-plug-2
+  name: pantry-smart-plug
   friendly_name: Washing Machine Plug
 
 packages:

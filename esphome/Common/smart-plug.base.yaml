@@ -25,11 +25,11 @@ binary_sensor:
       number: GPIO0
       mode: INPUT_PULLUP
       inverted: True
-    name: "Sonoff S31 Button"
+    name: "Button"
     on_press:
       - switch.toggle: relay
   - platform: status
-    name: "Sonoff S31 Status"
+    name: "Status"
 
   - platform: template
     name: "Power Exceeds Threshold"
@@ -51,21 +51,24 @@ number:
 
 sensor:
   - platform: wifi_signal
-    name: "Sonoff S31 WiFi Signal"
+    name: "WiFi Signal"
+    disabled_by_default: true
     update_interval: 60s
   - platform: cse7766
     current:
-      name: "Sonoff S31 Current"
+      name: "Current"
+      disabled_by_default: true
       accuracy_decimals: 2
       filters:
         - throttle_average: 60s
     voltage:
-      name: "Sonoff S31 Voltage"
+      name: "Voltage"
+      disabled_by_default: true
       accuracy_decimals: 2
       filters:
         - throttle_average: 60s
     power:
-      name: "Sonoff S31 Power (Unfiltered)"
+      name: "Power (Unfiltered)"
       accuracy_decimals: 2
       id: my_power
       disabled_by_default: true
@@ -75,27 +78,31 @@ sensor:
             id(unfiltered_power) = x;
             return x;
     energy:
-      name: "Sonoff S31 Energy"
+      name: "Energy"
+      disabled_by_default: true
       accuracy_decimals: 2
       filters:
         - throttle: 60s
     apparent_power: #(only available with version 2024.3.0 or greater)
-      name: "Sonoff S31 Apparent Power"
+      name: "Apparent Power"
+      disabled_by_default: true
       filters:
         - throttle_average: 60s
     power_factor: #(only available with version 2024.3.0 or greater)
-      name: "Sonoff S31 Power Factor"
+      name: "Power Factor"
+      disabled_by_default: true
       accuracy_decimals: 2
       filters:
         - throttle_average: 60s
 
   - platform: total_daily_energy #(Optional, not specific to cse7766)
-    name: "Sonoff S31 Daily Energy"
+    name: "Daily Energy"
+    disabled_by_default: true
     power_id: my_power
     accuracy_decimals: 2
 
   - platform: template
-    name: "Sonoff S31 Power"
+    name: "Power"
     device_class: power
     unit_of_measurement: 'W'
     accuracy_decimals: 2
@@ -106,7 +113,7 @@ sensor:
       - throttle_average: 60s
 switch:
   - platform: gpio
-    name: "Sonoff S31 Relay"
+    name: "Relay"
     pin: GPIO12
     id: relay
     restore_mode: ALWAYS_ON

@@ -1,5 +1,5 @@
 esphome:
-  name: smart-plug-3
+  name: kitchen-smart-plug
   friendly_name: Induction Cooker Plug
 
 packages:

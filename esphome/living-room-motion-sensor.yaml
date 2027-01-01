@@ -1,5 +1,5 @@
 esphome:
-  name: sala-motion-sensor
+  name: living-room-motion-sensor
   friendly_name: Living Room Motion Sensor
 
 esp32:
