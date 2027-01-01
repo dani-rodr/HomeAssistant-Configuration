@@ -27,51 +27,18 @@ esp32_ble_tracker:
   scan_parameters:
     continuous: true
     interval: 211ms
-    window: 120ms
+    window: 190ms
     active: True
-  on_ble_service_data_advertise :
-    - mac_address: 88:22:B2:F2:B3:E1
-      service_uuid: 181B
-      then:
-        - lambda: |-
-            uint32_t sum = 0;
-            // Calculate the sum of the last 5 elements
-            for (size_t i = x.size() > 5 ? x.size() - 5 : 0; i < x.size(); ++i) {
-                sum += x[i];
-            }
-            if (sum != id(current_scale_reading).state)
-            {
-              id(current_scale_reading).publish_state(sum);
-              id(mi_scale_occupancy).publish_state(true);
-              ESP_LOGD("BLE","Mi Scale Occupied");
-            }
-            else
-            {
-              id(mi_scale_occupancy).publish_state(false);
-            }
 
 # bluetooth_proxy:
 #   active: true
 
 sensor:
-  - platform: template
-    name: "Current Scale Reading"
-    id: current_scale_reading
-
   - platform: xiaomi_miscale
-    mac_address: 88:22:B2:F2:B3:E1
-    weight:
-      id: weight_miscale
-      name: "Xiaomi Mi Scale Weight"
+    mac_address: ${scale_mac}
     impedance:
       name: "Xiaomi Mi Scale Impedance"
     clear_impedance: false
-
-binary_sensor:
-  - platform: template
-    name: "Mi Scale Presence"
-    id: mi_scale_occupancy
-    device_class: occupancy
 
 # remote_transmitter:
 #   - carrier_duty_percent: 50%
