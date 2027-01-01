@@ -74,27 +74,6 @@ switch:
   #       pid: LIsLhW
   #       dmn: Smart Switch
   #       dpid: [1, 2, 3, 31]
-template:
-  - light:
-      - name: "LG Display"
-        unique_id: light_lg_display
-        state: "{{ is_state('switch.lg_screen', 'on') }}"
-        turn_on:
-          service: switch.turn_on
-          target:
-            entity_id: switch.lg_screen
-        turn_off:
-          service: switch.turn_off
-          target:
-            entity_id: switch.lg_screen
-        level: "{{ (states('input_number.lg_tv_brightness') | int * 255 / 100) | round }}"
-        set_level:
-          service: input_number.set_value
-          target:
-            entity_id: input_number.lg_tv_brightness
-          data:
-            value: "{{ (brightness / 255 * 100) | round(0) }}"
-# Example configuration.yaml entry
 media_player:
   - platform: webrtc
     name: Tapo Camera
