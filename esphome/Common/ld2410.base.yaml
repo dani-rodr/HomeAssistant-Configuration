@@ -1,11 +1,7 @@
 # LD2410 presence sensor, shared by every room.
 #
-# NetDaemon (dani-rodr/HomeAutomation, MotionSensorBase.cs) uses these entities. Renaming or
-# removing one breaks it, so change both repos together:
-#   binary_sensor: Occupancy
-#   switch:        engineering mode
-#   number:        Clear Delay, g0-g8 move/still threshold
-#   sensor:        g0-g8 move/still energy
+# NetDaemon (dani-rodr/HomeAutomation) uses Occupancy and Clear Delay. Renaming or removing one
+# breaks it, so change both repos together.
 packages:
   gate0: !include {file: ld2410.gate.yaml, vars: {gate: 0}}
   gate1: !include {file: ld2410.gate.yaml, vars: {gate: 1}}
@@ -59,6 +55,7 @@ button:
     name: "Manual Clear"
     on_press:
       - lambda: |-
+          id(last_lost).publish_state("cleared by hand");
           id(occupancy).invalidate_state();  // also drops a pending delayed_off
           id(occupancy).send_state_internal(false);
 
@@ -96,6 +93,15 @@ text_sensor:
     mac_address:
       name: "Presence sensor mac address"
 
+  # For debugging, updated without engineering mode: what started the occupancy, and the last
+  # thing the radar saw before it ended. For example "moving 3.80 m, 18%".
+  - platform: template
+    name: "Last Trigger"
+    id: last_trigger
+  - platform: template
+    name: "Last Lost"
+    id: last_lost
+
 switch:
   - platform: ld2410
     bluetooth:
@@ -109,15 +115,19 @@ switch:
 sensor:
   - platform: ld2410
     moving_distance:
+      id: moving_distance
       name: "Moving distance (cm)"
       disabled_by_default: True
     still_distance:
+      id: still_distance
       name: "Still Distance (cm)"
       disabled_by_default: True
     moving_energy:
+      id: moving_energy
       name: "Move Energy (%)"
       disabled_by_default: True
     still_energy:
+      id: still_energy
       name: "Still Energy (%)"
       disabled_by_default: True
     detection_distance:
@@ -163,6 +173,9 @@ binary_sensor:
     has_target:
       id: has_target
       internal: true
+      # Runs before the distances of this reading arrive, so they are still the last ones seen.
+      on_release:
+        - script.execute: remember_target
     has_moving_target:
       id: has_moving_target
       internal: true
@@ -184,3 +197,23 @@ binary_sensor:
       # No delay for the first state, so a restart in an empty room clears at once.
       - delayed_off: !lambda |-
           return id(occupancy).has_state() ? id(clear_delay).state * 1000 : 0;
+    on_press:
+      - script.execute: remember_target
+      - lambda: id(last_trigger).publish_state(id(target_seen));
+    on_release:
+      - lambda: id(last_lost).publish_state(id(target_seen));
+
+globals:
+  - id: target_seen
+    type: std::string
+
+script:
+  - id: remember_target
+    then:
+      - lambda: |-
+          bool moving = id(has_moving_target).state;
+          float cm = moving ? id(moving_distance).get_raw_state() : id(still_distance).get_raw_state();
+          float energy = moving ? id(moving_energy).get_raw_state() : id(still_energy).get_raw_state();
+          char text[32];
+          snprintf(text, sizeof(text), "%s %.2f m, %.0f%%", moving ? "moving" : "still", cm / 100, energy);
+          id(target_seen) = text;
