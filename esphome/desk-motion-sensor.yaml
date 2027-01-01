@@ -16,6 +16,7 @@ logger:
 packages:
   presence: !include Common/ld2410.base.yaml
   connection: !include Common/connection.base.yaml
+  bluetooth: !include Common/bluetooth-listener.base.yaml
   ondevice-rgb: !include Common/ondevice-rgb.base.yaml
 
 substitutions:
