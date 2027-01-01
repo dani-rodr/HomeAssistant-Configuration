@@ -2,7 +2,7 @@
 #
 # NetDaemon (dani-rodr/HomeAutomation, MotionSensorBase.cs) uses these entities. Renaming or
 # removing one breaks it, so change both repos together:
-#   binary_sensor: Smart Presence
+#   binary_sensor: Occupancy
 #   switch:        engineering mode
 #   number:        Clear Delay, g0-g8 move/still threshold
 #   sensor:        g0-g8 move/still energy
@@ -59,8 +59,8 @@ button:
     name: "Manual Clear"
     on_press:
       - lambda: |-
-          id(smart_presence).invalidate_state();  // also drops a pending delayed_off
-          id(smart_presence).send_state_internal(false);
+          id(occupancy).invalidate_state();  // also drops a pending delayed_off
+          id(occupancy).send_state_internal(false);
 
 number:
   - platform: ld2410
@@ -140,7 +140,7 @@ sensor:
     lambda: |-
       static uint32_t last_seen = 0;
       if (id(has_target).state) last_seen = millis();
-      if (!id(smart_presence).state) return 0;
+      if (!id(occupancy).state) return 0;
       float left = id(clear_delay).state - (millis() - last_seen) / 1000.0f;
       return left > 1 ? roundf(left) : 1;
     filters:
@@ -155,7 +155,7 @@ time:
         hours: 1
         then:
           - wait_until:
-              binary_sensor.is_off: smart_presence
+              binary_sensor.is_off: occupancy
           - button.press: restart_esp32
 
 binary_sensor:
@@ -170,17 +170,17 @@ binary_sensor:
   # Only movement starts presence. After that, any target keeps it on, moving or still.
   # When the target is gone, it clears after "Clear Delay" seconds.
   - platform: template
-    name: Smart Presence
-    id: smart_presence
+    name: Occupancy
+    id: occupancy
     device_class: motion
     lambda: |-
       // The radar has not reported yet.
       if (!id(has_target).has_state()) return {};
       // First state after a restart: someone may be sitting still, so any target counts.
-      if (!id(smart_presence).has_state()) return id(has_target).state;
+      if (!id(occupancy).has_state()) return id(has_target).state;
       return id(has_moving_target).state ||
-             (id(smart_presence).state && id(has_target).state);
+             (id(occupancy).state && id(has_target).state);
     filters:
       # No delay for the first state, so a restart in an empty room clears at once.
       - delayed_off: !lambda |-
-          return id(smart_presence).has_state() ? id(clear_delay).state * 1000 : 0;
+          return id(occupancy).has_state() ? id(clear_delay).state * 1000 : 0;
