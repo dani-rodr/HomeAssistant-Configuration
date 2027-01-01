@@ -4,7 +4,7 @@
 # removing one breaks it, so change both repos together:
 #   binary_sensor: Smart Presence
 #   switch:        engineering mode
-#   number:        Still Target Delay, g0-g8 move/still threshold
+#   number:        Clear Delay, g0-g8 move/still threshold
 #   sensor:        g0-g8 move/still energy
 packages:
   gate0: !include {file: ld2410.gate.yaml, vars: {gate: 0}}
@@ -46,7 +46,7 @@ button:
       name: "factory reset"
       disabled_by_default: True
     restart:
-      name: "restart"
+      name: "Restart Radar"
     query_params:
       name: query params
 
@@ -64,8 +64,9 @@ button:
 
 number:
   - platform: ld2410
+    # How long the radar itself holds a target, before Clear Delay starts.
     timeout:
-      name: timeout
+      name: "Radar Timeout"
       mode: box
     max_move_distance_gate:
       name: max move distance gate
@@ -78,12 +79,12 @@ number:
       mode: box
 
   - platform: template
-    name: "Still Target Delay"
-    id: still_target_delay
+    name: "Clear Delay"
+    id: clear_delay
     min_value: 0
     max_value: 150
     step: 1
-    initial_value: 0
+    initial_value: 15
     mode: box
     optimistic: True
     restore_value: True
@@ -151,7 +152,7 @@ binary_sensor:
       internal: true
 
   # Only movement starts presence. After that, any target keeps it on, moving or still.
-  # When the target is gone, it clears after "Still Target Delay" seconds.
+  # When the target is gone, it clears after "Clear Delay" seconds.
   - platform: template
     name: Smart Presence
     id: smart_presence
@@ -166,4 +167,4 @@ binary_sensor:
     filters:
       # No delay for the first state, so a restart in an empty room clears at once.
       - delayed_off: !lambda |-
-          return id(smart_presence).has_state() ? id(still_target_delay).state * 1000 : 0;
+          return id(smart_presence).has_state() ? id(clear_delay).state * 1000 : 0;
