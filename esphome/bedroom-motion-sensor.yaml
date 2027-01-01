@@ -30,8 +30,8 @@ esp32_ble_tracker:
     window: 190ms
     active: True
 
-# bluetooth_proxy:
-#   active: true
+bluetooth_proxy:
+  active: true
 
 sensor:
   - platform: xiaomi_miscale
