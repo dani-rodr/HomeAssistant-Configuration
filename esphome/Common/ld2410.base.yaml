@@ -130,6 +130,22 @@ sensor:
     name: "Uptime Sensor"
     update_interval: 300s
 
+  # Display only, nothing depends on it: seconds until presence clears.
+  # Full delay = a target is seen, counting down = target lost, 0 = clear.
+  - platform: template
+    name: "Clear Countdown"
+    unit_of_measurement: "s"
+    accuracy_decimals: 0
+    update_interval: 1s
+    lambda: |-
+      static uint32_t last_seen = 0;
+      if (id(has_target).state) last_seen = millis();
+      if (!id(smart_presence).state) return 0;
+      float left = id(clear_delay).state - (millis() - last_seen) / 1000.0f;
+      return left > 1 ? roundf(left) : 1;
+    filters:
+      - delta: 0.5
+
 time:
   - platform: homeassistant
     on_time:
